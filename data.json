@@ -1,0 +1,13 @@
+{
+  "accounts": [],
+  "rules": [
+    {
+      "id": 1,
+      "platform": "instagram",
+      "accountLabel": "Any Instagram Account",
+      "accessToken": "",
+      "keyword": "link",
+      "message": "హాయ్! మీరు అడిగిన లింక్ ఇక్కడ ఉంది: https://yourwebsite.com"
+    }
+  ]
+}

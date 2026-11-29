@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram & YouTube Auto-Comment Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #f8fafc; max-width: 780px; margin: 36px auto; padding: 20px; }
+        .card { background: #1e293b; padding: 24px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); margin-bottom: 24px; }
+        h1 { color: #38bdf8; margin-top: 0; }
+        label { display: block; margin-top: 10px; font-size: 14px; color: #cbd5e1; }
+        input, select, textarea { width: 100%; padding: 11px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+        button { background: #38bdf8; color: #0f172a; border: none; padding: 11px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0284c7; color: white; }
+        .rule-item { background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #38bdf8; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 8px; }
+        .ig { background: #be185d; color: white; }
+        .yt { background: #dc2626; color: white; }
+        .delete-btn { background: #ef4444; color: white; padding: 6px 12px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>⚡ Instagram & YouTube Auto-Comment / DM Panel</h1>
+        <p>ఏ Instagram అకౌంట్ లేదా YouTube ఛానెల్ కోసమైనా కీవర్డ్ ఆధారంగా ఆటో రిప్లై రూల్స్ సెట్ చేయండి.</p>
+
+        <label>Platform:</label>
+        <select id="platform">
+            <option value="instagram">Instagram (Auto DM / Reply)</option>
+            <option value="youtube">YouTube (Auto Comment Reply)</option>
+        </select>
+
+        <label>Account / Channel Label (ఉదా: My Insta, Creator Page, Telugu Tech Channel):</label>
+        <input type="text" id="accountLabel" placeholder="అకౌంట్ పేరు రాయండి...">
+
+        <label>Access Token (Instagram Page Token లేదా YouTube OAuth Token - ఆప్షనల్):</label>
+        <input type="text" id="accessToken" placeholder="టోకెన్ ఉంటే ఇక్కడ పేస్ట్ చేయండి...">
+
+        <label>Trigger Keyword (ఉదా: link, price, details):</label>
+        <input type="text" id="keyword" placeholder="కీవర్డ్ టైప్ చేయండి...">
+
+        <label>Auto-Reply / DM Message & Link:</label>
+        <textarea id="message" rows="3" placeholder="పంపాల్సిన మెసేజ్ మరియు లింక్ ఇక్కడ ఇవ్వండి..."></textarea>
+
+        <button onclick="addRule()">+ రూల్ సేవ్ చేయండి</button>
+    </div>
+
+    <div class="card">
+        <h3>యాక్టివ్ రూల్స్</h3>
+        <div id="rulesList"></div>
+    </div>
+
+    <script>
+        async function fetchRules() {
+            const res = await fetch('/api/rules');
+            const rules = await res.json();
+            const list = document.getElementById('rulesList');
+            list.innerHTML = rules.map(r => `
+                <div class="rule-item">
+                    <div>
+                        <span class="badge ${r.platform === 'youtube' ? 'yt' : 'ig'}">${r.platform.toUpperCase()}</span>
+                        <strong>${r.accountLabel}</strong> — <span style="color:#38bdf8;">Keyword: "${r.keyword}"</span>
+                        <p style="margin: 6px 0 0; font-size: 14px; color: #cbd5e1;">${r.message}</p>
+                    </div>
+                    <button class="delete-btn" onclick="deleteRule(${r.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        async function addRule() {
+            const platform = document.getElementById('platform').value;
+            const accountLabel = document.getElementById('accountLabel').value;
+            const accessToken = document.getElementById('accessToken').value;
+            const keyword = document.getElementById('keyword').value;
+            const message = document.getElementById('message').value;
+
+            if (!keyword || !message) return alert('కీవర్డ్ మరియు మెసేజ్ తప్పనిసరి!');
+
+            await fetch('/api/rules', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ platform, accountLabel, accessToken, keyword, message })
+            });
+
+            document.getElementById('accountLabel').value = '';
+            document.getElementById('accessToken').value = '';
+            document.getElementById('keyword').value = '';
+            document.getElementById('message').value = '';
+            fetchRules();
+        }
+
+        async function deleteRule(id) {
+            await fetch(`/api/rules/${id}`, { method: 'DELETE' });
+            fetchRules();
+        }
+
+        fetchRules();
+    </script>
+</body>
+</html>
